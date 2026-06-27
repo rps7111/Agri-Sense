@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Sense</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+</head>
+
+<script src="script.js"></script>
+
+
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-8">
+
+    <div id="loadingSpinner" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50">
+        <div class="w-16 h-16 border-8 border-dashed rounded-full animate-spin border-emerald-600"></div>
+    </div>
+
+    <main class="container bg-card p-6 sm:p-8 w-full">
+        <header class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <svg class="h-10 w-10 text-green-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+                </svg>
+                <h1 id="appTitle" class="text-2xl sm:text-3xl font-bold" style="color: var(--primary-green);">Agri-Sense</h1>
+            </div>
+             <div class="flex items-center gap-2">
+                <label for="languageSelector" class="font-semibold text-sm text-gray-600">Language:</label>
+                <select id="languageSelector" class="form-select text-md bg-white">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+            </div>
+        </header>
+        
+        <p id="appInstruction" class="text-center text-gray-600 mt-4"></p>
+        
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-5 gap-8">
+            
+            <div class="lg:col-span-2 flex flex-col">
+                <div class="p-6 bg-gray-50/50 rounded-lg border space-y-6 h-full flex flex-col">
+                    <section id="location-controls" class="space-y-4">
+                        <h2 class="text-xl font-semibold text-gray-700 border-b pb-2 text-center">Step 1: Select Location</h2>
+                        <div class="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
+                            <input type="text" id="locationInput" class="form-input w-full sm:w-2/3">
+                            <button id="searchBtn" class="btn btn-secondary w-full sm:w-1/3"></button>
+                        </div>
+                        <div class="text-center">
+                            <button id="toggleCitiesBtn" class="btn btn-primary"></button>
+                            <div id="cityListContainer" class="mt-2 hidden">
+                                <ul id="cityList" class="bg-gray-50 border border-gray-200 rounded-md p-2 max-h-40 overflow-y-auto text-left"></ul>
+                            </div>
+                        </div>
+                    </section>
+    
+                    <section id="recommendation-controls" class="flex flex-col items-center space-y-4 flex-grow">
+                         <h2 class="text-xl font-semibold text-gray-700 border-b pb-2 w-full text-center">Step 2: Set Parameters</h2>
+                        <div id="selectedLocation" class="text-center text-gray-700 font-medium h-6"></div>
+                        <div class="flex items-center gap-2">
+                            <label id="monthLabel" for="currentMonth" class="text-gray-700"></label>
+                            <select id="currentMonth" class="form-select w-40 text-center"></select>
+                        </div>
+                        <div id="cropTypeSelector" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 my-2 p-3 bg-gray-100 rounded-lg">
+                            <label id="categoryLabel" class="font-semibold text-gray-700 w-full text-center sm:w-auto"></label>
+                            <div class="flex items-center"><input type="radio" id="typeAll" name="cropType" value="all" class="form-radio" checked><label id="allLabel" for="typeAll" class="ml-2 text-gray-700"></label></div>
+                            <div class="flex items-center"><input type="radio" id="typeCrops" name="cropType" value="field_crop" class="form-radio"><label id="cropsLabel" for="typeCrops" class="ml-2 text-gray-700"></label></div>
+                            <div class="flex items-center"><input type="radio" id="typeVege" name="cropType" value="vegetable" class="form-radio"><label id="vegetablesLabel" for="typeVege" class="ml-2 text-gray-700"></label></div>
+                            <div class="flex items-center"><input type="radio" id="typeFruits" name="cropType" value="fruit" class="form-radio"><label id="fruitsLabel" for="typeFruits" class="ml-2 text-gray-700"></label></div>
+                        </div>
+                        <div class="mt-auto pt-4">
+                             <button id="getRecommendationBtn" class="btn btn-accent text-lg" disabled></button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            
+           
+            <div class="lg:col-span-3">
+                <div id="map"></div>
+            </div>
+        </div>
+        
+        <section id="results-section" class="mt-8">
+            <div id="results" class="hidden border border-gray-200 rounded-lg p-6 space-y-4 bg-white/50"></div>
+            <div id="error" class="hidden text-center text-red-500 font-semibold p-4 bg-red-100 rounded-lg border-2 border-red-200"></div>
+        </section>
+
+    </main>
+
+</body>
+</html>
